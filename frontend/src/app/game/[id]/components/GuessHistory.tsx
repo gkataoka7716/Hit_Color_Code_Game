@@ -25,9 +25,9 @@ export default function GuessHistory({ guesses }: { guesses: Guess[] }) {
                 <span className="history-code">{guess.colorCode}</span>
                 <span
                   className="result-pill"
-                  aria-label={`Hit ${guess.hitPositions.length}, Blow ${guess.blowPositions.length}`}
+                  aria-label={`Hit ${guess.hitCount}, Blow ${guess.blowCount}`}
                 >
-                  HIT {guess.hitPositions.length} / BLOW {guess.blowPositions.length}
+                  HIT {guess.hitCount} / BLOW {guess.blowCount}
                 </span>
                 <span className="guess-number">{index + 1}回目</span>
               </li>

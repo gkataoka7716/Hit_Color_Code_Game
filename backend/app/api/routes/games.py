@@ -126,11 +126,10 @@ def create_answer(
         ) from None
 
     response = CreateAnswerResponse(
-        id=answer.game_id,
         result=answer.result,
         color_code=answer.color_code,
-        hit_positions=answer.hit_positions,
-        blow_positions=answer.blow_positions,
+        hit_count=answer.hit_count,
+        blow_count=answer.blow_count,
         remaining_answers=answer.remaining_answers,
     )
     return response

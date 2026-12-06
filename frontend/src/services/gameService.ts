@@ -6,7 +6,7 @@ import type {
 } from "@/types/game";
 
 type Submission = {
-  guess: Guess;
+  guess?: Guess;
   answer?: string;
   remainingAnswers: number;
   isCorrect: boolean;
@@ -61,15 +61,22 @@ export async function submitGuess(
   }
 
   const data: CreateAnswerResponse = await response.json();
+  if (data.result === "GAME_OVER") {
+    return {
+      answer: data.color_code,
+      remainingAnswers: data.remaining_answers,
+      isCorrect: false,
+    };
+  }
+
   return {
     guess: {
       colorCode,
-      result: data.result,
-      hitPositions: data.hit_positions ?? [],
-      blowPositions: data.blow_positions ?? [],
+      hitCount: data.hit_count ?? 0,
+      blowCount: data.blow_count ?? 0,
     },
     answer: data.color_code,
     remainingAnswers: data.remaining_answers,
-    isCorrect: data.result === "HIT",
+    isCorrect: data.result === "CORRECT",
   };
 }

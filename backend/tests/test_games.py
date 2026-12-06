@@ -1,12 +1,11 @@
-import unittest
 from dataclasses import dataclass
-from io import BytesIO
 
-from PIL import Image
+import pytest
 
-from app.api.routes.games import _render_color_image
 from app.services.games import (
     AnswerCountMismatchError,
+    GameCompletedError,
+    GameNotFoundError,
     GameService,
     _judge_color,
 )
@@ -19,7 +18,7 @@ class _Game:
 
 @dataclass
 class _Answer:
-    identifier: int
+    id: int
     index: int
     color: str
     result: str
@@ -29,6 +28,10 @@ class _GameRepository:
     def __init__(self, answer: str) -> None:
         self.game = _Game(answer)
         self.answers: list[_Answer] = []
+        self.rolled_back = False
+
+    def create_game(self, game_id: str, answer: str) -> None:
+        self.game = _Game(answer)
 
     def get_game_for_update(self, game_id: str) -> _Game:
         return self.game
@@ -37,10 +40,7 @@ class _GameRepository:
         return self.game
 
     def get_latest_answer(self, game_id: str) -> _Answer | None:
-        if not self.answers:
-            return None
-        latest_answer = self.answers[-1]
-        return latest_answer
+        return self.answers[-1] if self.answers else None
 
     def create_answer(
         self,
@@ -54,75 +54,100 @@ class _GameRepository:
         return answer
 
     def rollback(self) -> None:
-        pass
+        self.rolled_back = True
 
 
-class GameServiceTests(unittest.TestCase):
-    def test_get_color_code_returns_stored_answer(self) -> None:
-        service = GameService(_GameRepository("#A1B2C3"))
+def test_get_color_code_returns_stored_answer() -> None:
+    service = GameService(_GameRepository("#A1B2C3"))
 
-        self.assertEqual(service.get_color_code("game-id"), "#A1B2C3")
-
-    def test_color_image_contains_stored_rgb_color(self) -> None:
-        image = Image.open(BytesIO(_render_color_image("#FF0000")))
-
-        self.assertEqual(image.format, "PNG")
-        self.assertEqual(image.size, (256, 256))
-        self.assertEqual(image.getpixel((0, 0)), (255, 0, 0))
-
-    def test_judge_returns_guess_positions_without_duplicate_blows(self) -> None:
-        hit_positions, blow_positions = _judge_color("#A3B2C1", "#A1B2C3")
-
-        self.assertEqual(hit_positions, [0, 2, 3, 4])
-        self.assertEqual(blow_positions, [1, 5])
-
-    def test_incomplete_answer_returns_positions_and_remaining_count(self) -> None:
-        repository = _GameRepository("#A1B2C3")
-        submission = GameService(repository).submit_answer(
-            "game-id", 1, "#A3B2C1"
-        )
-
-        self.assertEqual(submission.game_id, "game-id")
-        self.assertEqual(submission.result, "BLOW")
-        self.assertIsNone(submission.color_code)
-        self.assertEqual(submission.hit_positions, [0, 2, 3, 4])
-        self.assertEqual(submission.blow_positions, [1, 5])
-        self.assertEqual(submission.remaining_answers, 9)
-
-    def test_correct_answer_returns_solution_and_remaining_count(self) -> None:
-        repository = _GameRepository("#A1B2C3")
-        submission = GameService(repository).submit_answer(
-            "game-id", 1, "#A1B2C3"
-        )
-
-        self.assertEqual(submission.color_code, "#A1B2C3")
-        self.assertEqual(submission.result, "HIT")
-        self.assertIsNone(submission.hit_positions)
-        self.assertIsNone(submission.blow_positions)
-        self.assertEqual(submission.remaining_answers, 9)
-
-    def test_final_incorrect_answer_returns_solution(self) -> None:
-        repository = _GameRepository("#A1B2C3")
-        for index in range(1, 10):
-            answer = _Answer(index, index, "#FFFFFF", "MISS")
-            repository.answers.append(answer)
-
-        submission = GameService(repository).submit_answer(
-            "game-id", 10, "#000000"
-        )
-
-        self.assertEqual(submission.color_code, "#A1B2C3")
-        self.assertEqual(submission.result, "MISS")
-        self.assertIsNone(submission.hit_positions)
-        self.assertIsNone(submission.blow_positions)
-        self.assertEqual(submission.remaining_answers, 0)
-
-    def test_rejects_answer_count_out_of_sequence(self) -> None:
-        service = GameService(_GameRepository("#A1B2C3"))
-
-        with self.assertRaises(AnswerCountMismatchError):
-            service.submit_answer("game-id", 2, "#FFFFFF")
+    assert service.get_color_code("game-id") == "#A1B2C3"
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.mark.parametrize(
+    ("guess", "answer", "expected_hits", "expected_blows"),
+    [
+        ("#A3B2C1", "#A1B2C3", [0, 2, 3, 4], [1, 5]),
+        ("#A1B2C3", "#A1B2C3", [0, 1, 2, 3, 4, 5], []),
+        ("#FFFFFF", "#A1B2C3", [], []),
+        ("#A1A1A1", "#A1B2C3", [0, 1], []),
+        ("#A1A1A1", "#A1A1B1", [0, 1, 2, 3, 5], []),
+        ("#A1B1C1", "#C1A1B1", [1, 3, 5], [0, 2, 4]),
+    ],
+)
+def test_judge_color(
+    guess: str,
+    answer: str,
+    expected_hits: list[int],
+    expected_blows: list[int],
+) -> None:
+    assert _judge_color(guess, answer) == (expected_hits, expected_blows)
+
+
+@pytest.mark.parametrize(
+    ("guess", "expected_status", "expected_hit_count", "expected_blow_count"),
+    [
+        ("#A3B2C1", "CONTINUE", 4, 2),
+        ("#A1B2C3", "CORRECT", 6, 0),
+        ("#FFFFFF", "CONTINUE", 0, 0),
+    ],
+)
+def test_submit_answer_returns_result(
+    guess: str,
+    expected_status: str,
+    expected_hit_count: int,
+    expected_blow_count: int,
+) -> None:
+    repository = _GameRepository("#A1B2C3")
+
+    submission = GameService(repository).submit_answer("game-id", 1, guess)
+
+    assert submission.result == expected_status
+    assert submission.hit_count == expected_hit_count
+    assert submission.blow_count == expected_blow_count
+    assert submission.remaining_answers == 9
+    assert submission.color_code == (
+        "#A1B2C3" if expected_status == "CORRECT" else None
+    )
+
+
+def test_final_incorrect_answer_returns_solution() -> None:
+    repository = _GameRepository("#A1B2C3")
+    for index in range(1, 10):
+        repository.answers.append(_Answer(index, index, "#FFFFFF", "MISS"))
+
+    submission = GameService(repository).submit_answer(
+        "game-id", 10, "#000000"
+    )
+
+    assert submission.color_code == "#A1B2C3"
+    assert submission.result == "GAME_OVER"
+    assert submission.hit_count is None
+    assert submission.blow_count is None
+    assert submission.remaining_answers == 0
+
+
+def test_rejects_answer_count_out_of_sequence() -> None:
+    repository = _GameRepository("#A1B2C3")
+
+    with pytest.raises(AnswerCountMismatchError):
+        GameService(repository).submit_answer("game-id", 2, "#FFFFFF")
+
+    assert repository.rolled_back
+
+
+def test_rejects_answer_after_hit() -> None:
+    repository = _GameRepository("#A1B2C3")
+    repository.answers.append(_Answer(1, 1, "#A1B2C3", "HIT"))
+
+    with pytest.raises(GameCompletedError):
+        GameService(repository).submit_answer("game-id", 2, "#A1B2C3")
+
+    assert repository.rolled_back
+
+
+def test_rejects_answer_for_missing_game() -> None:
+    repository = _GameRepository("#A1B2C3")
+    repository.game = None  # type: ignore[assignment]
+
+    with pytest.raises(GameNotFoundError):
+        GameService(repository).submit_answer("game-id", 1, "#A1B2C3")

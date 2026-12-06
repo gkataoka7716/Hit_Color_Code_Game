@@ -81,13 +81,17 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
     setError("");
     try {
       const submission = await submitGuess(gameId, guesses.length + 1, colorCode.toUpperCase());
-      const nextGuesses = [...guesses, submission.guess];
+      const nextGuesses = submission.guess
+        ? [...guesses, submission.guess]
+        : guesses;
       setGuesses(nextGuesses);
-      setResultNotice({
-        colorCode: submission.guess.colorCode,
-        hitCount: submission.guess.hitPositions.length,
-        blowCount: submission.guess.blowPositions.length,
-      });
+      if (submission.guess) {
+        setResultNotice({
+          colorCode: submission.guess.colorCode,
+          hitCount: submission.guess.hitCount,
+          blowCount: submission.guess.blowCount,
+        });
+      }
       setDigits(Array<string>(6).fill(""));
       setRemainingAnswers(submission.remainingAnswers);
       setIsCorrect(submission.isCorrect);
@@ -119,7 +123,7 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
     <main className="page-shell play-shell">
       <section className="game-panel play-panel">
         <AppHeader showHomeLink />
-        {isFinished ? (
+        {isFinished && !resultNotice ? (
           <div className="result-modal-backdrop">
             <section
               className="result-modal game-over-modal"
@@ -175,56 +179,54 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
               </div>
             </section>
           </div>
-        ) : (
-          resultNotice && (
-            <div className="result-modal-backdrop">
-              <section
-                className="result-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="result-modal-title"
+        ) : resultNotice ? (
+          <div className="result-modal-backdrop">
+            <section
+              className="result-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="result-modal-title"
+            >
+              <button
+                className="result-modal-close"
+                type="button"
+                onClick={() => setResultNotice(undefined)}
+                aria-label="結果を閉じる"
+                autoFocus
               >
-                <button
-                  className="result-modal-close"
-                  type="button"
-                  onClick={() => setResultNotice(undefined)}
-                  aria-label="結果を閉じる"
-                  autoFocus
-                >
-                  <X size={22} />
-                </button>
-                <p className="result-modal-eyebrow">回答結果</p>
-                <h2 id="result-modal-title">あなたが送った回答</h2>
-                <p className="result-modal-answer">
-                  <span
-                    className="result-modal-swatch"
-                    style={{ backgroundColor: resultNotice.colorCode }}
-                    aria-hidden="true"
-                  />
-                  <span>{resultNotice.colorCode}</span>
-                  <span>の結果は...</span>
-                </p>
-                <div className="result-modal-counts">
-                  <div className="result-count result-count-hit">
-                    <span>HIT</span>
-                    <strong>{resultNotice.hitCount}</strong>
-                  </div>
-                  <div className="result-count result-count-blow">
-                    <span>BLOW</span>
-                    <strong>{resultNotice.blowCount}</strong>
-                  </div>
+                <X size={22} />
+              </button>
+              <p className="result-modal-eyebrow">回答結果</p>
+              <h2 id="result-modal-title">あなたが送った回答</h2>
+              <p className="result-modal-answer">
+                <span
+                  className="result-modal-swatch"
+                  style={{ backgroundColor: resultNotice.colorCode }}
+                  aria-hidden="true"
+                />
+                <span>{resultNotice.colorCode}</span>
+                <span>の結果は...</span>
+              </p>
+              <div className="result-modal-counts">
+                <div className="result-count result-count-hit">
+                  <span>HIT</span>
+                  <strong>{resultNotice.hitCount}</strong>
                 </div>
-                <button
-                  className="result-modal-continue"
-                  type="button"
-                  onClick={() => setResultNotice(undefined)}
-                >
-                  続ける
-                </button>
-              </section>
-            </div>
-          )
-        )}
+                <div className="result-count result-count-blow">
+                  <span>BLOW</span>
+                  <strong>{resultNotice.blowCount}</strong>
+                </div>
+              </div>
+              <button
+                className="result-modal-continue"
+                type="button"
+                onClick={() => setResultNotice(undefined)}
+              >
+                続ける
+              </button>
+            </section>
+          </div>
+        ) : null}
         <div className="play-content">
           <div className="target-color" role="img" aria-label="当てる色">
             <Image
