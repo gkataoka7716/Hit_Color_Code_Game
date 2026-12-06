@@ -1,0 +1,8 @@
+**/node_modules/
+**/.next/
+**/__pycache__/
+**/*.py[cod]
+**/.ruff_cache/
+*.tsbuildinfo
+*.env
+*.env.*
