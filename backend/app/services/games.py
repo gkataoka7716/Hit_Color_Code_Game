@@ -33,8 +33,8 @@ class AnswerCountMismatchError(Exception):
 class AnswerSubmission:
     result: Literal["CONTINUE", "CORRECT", "GAME_OVER"]
     color_code: str | None
-    hit_count: int
-    blow_count: int
+    hit_count: int | None
+    blow_count: int | None
     remaining_answers: int
 
 
@@ -119,8 +119,8 @@ class GameService:
             color_code=game.answer.upper()
             if result in ("CORRECT", "GAME_OVER")
             else None,
-            hit_count=len(hit_positions),
-            blow_count=len(blow_positions),
+            hit_count=None if result == "GAME_OVER" else len(hit_positions),
+            blow_count=None if result == "GAME_OVER" else len(blow_positions),
             remaining_answers=remaining_answers,
         )
         return submission

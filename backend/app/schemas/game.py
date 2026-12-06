@@ -32,6 +32,6 @@ class CreateAnswerRequest(BaseModel):
 class CreateAnswerResponse(BaseModel):
     result: Literal["CONTINUE", "CORRECT", "GAME_OVER"]
     color_code: str | None = None
-    hit_count: int
-    blow_count: int
+    hit_count: int | None = None
+    blow_count: int | None = None
     remaining_answers: int

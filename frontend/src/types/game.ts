@@ -27,7 +27,7 @@ export type CreateAnswerRequest = {
 export type CreateAnswerResponse = {
   result: AnswerStatus;
   color_code?: string;
-  hit_count: number;
-  blow_count: number;
+  hit_count?: number;
+  blow_count?: number;
   remaining_answers: number;
 };

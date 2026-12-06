@@ -117,12 +117,6 @@ describe("PlayScreen", () => {
 
   it("10回目の不正解後にゲーム終了と正解を表示する", async () => {
     (submitGuess as jest.Mock).mockResolvedValue({
-      guess: {
-        colorCode: "#FFFFFF",
-        result: "MISS",
-        hitCount: 0,
-        blowCount: 0,
-      },
       remainingAnswers: 0,
       isCorrect: false,
       answer: "#A1B2C3",
@@ -148,9 +142,6 @@ describe("PlayScreen", () => {
       );
     }
     await userEvent.click(screen.getByRole("button", { name: /回答する/ }));
-
-    const resultDialog = await screen.findByRole("dialog", { name: "あなたが送った回答" });
-    await userEvent.click(within(resultDialog).getByRole("button", { name: "続ける" }));
 
     const gameOverDialog = await screen.findByRole("dialog", { name: "ゲーム終了" });
     expect(within(gameOverDialog).getByText("#A1B2C3")).toBeInTheDocument();

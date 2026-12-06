@@ -81,13 +81,17 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
     setError("");
     try {
       const submission = await submitGuess(gameId, guesses.length + 1, colorCode.toUpperCase());
-      const nextGuesses = [...guesses, submission.guess];
+      const nextGuesses = submission.guess
+        ? [...guesses, submission.guess]
+        : guesses;
       setGuesses(nextGuesses);
-      setResultNotice({
-        colorCode: submission.guess.colorCode,
-        hitCount: submission.guess.hitCount,
-        blowCount: submission.guess.blowCount,
-      });
+      if (submission.guess) {
+        setResultNotice({
+          colorCode: submission.guess.colorCode,
+          hitCount: submission.guess.hitCount,
+          blowCount: submission.guess.blowCount,
+        });
+      }
       setDigits(Array<string>(6).fill(""));
       setRemainingAnswers(submission.remainingAnswers);
       setIsCorrect(submission.isCorrect);

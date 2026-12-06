@@ -79,11 +79,7 @@ describe("gameService", () => {
     expect(submission.isCorrect).toBe(false);
     expect(submission.remainingAnswers).toBe(0);
     expect(submission.answer).toBe("#A1B2C3");
-    expect(submission.guess).toEqual({
-      colorCode: "#FFFFFF",
-      hitCount: 0,
-      blowCount: 0,
-    });
+    expect(submission.guess).toBeUndefined();
   });
 
   it("エラー詳細があればAPIエラーのメッセージにする", async () => {

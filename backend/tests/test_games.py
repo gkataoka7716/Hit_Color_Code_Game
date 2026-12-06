@@ -121,8 +121,8 @@ def test_final_incorrect_answer_returns_solution() -> None:
 
     assert submission.color_code == "#A1B2C3"
     assert submission.result == "GAME_OVER"
-    assert submission.hit_count == 0
-    assert submission.blow_count == 0
+    assert submission.hit_count is None
+    assert submission.blow_count is None
     assert submission.remaining_answers == 0
 
 
