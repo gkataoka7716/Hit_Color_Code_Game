@@ -1,5 +1,5 @@
-import HomeScreen from "@/screens/home/HomeScreen";
+import { redirect } from "next/navigation";
 
-export default function HomePage() {
-  return <HomeScreen />;
+export default function HomePage(): never {
+  redirect("/home");
 }

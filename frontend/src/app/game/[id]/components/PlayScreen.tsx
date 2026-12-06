@@ -8,8 +8,8 @@ import AppHeader from "@/components/AppHeader";
 import { useGameActions } from "@/hooks/useGameActions";
 import { readSavedGame, saveGame } from "@/services/gameStorage";
 import type { Guess, SavedGame } from "@/types/game";
-import GuessHistory from "@/screens/play/components/GuessHistory";
-import GuessInput from "@/screens/play/components/GuessInput";
+import GuessHistory from "./GuessHistory";
+import GuessInput from "./GuessInput";
 
 export default function PlayScreen({ gameId }: { gameId: string }) {
   const router = useRouter();
@@ -78,7 +78,7 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
   return (
     <main className="page-shell play-shell">
       <section className="game-panel play-panel">
-        <AppHeader remaining={remainingAnswers} />
+        <AppHeader showHomeLink />
         <div className="play-content">
           <div className="target-color" role="img" aria-label="当てる色">
             <Image
@@ -95,6 +95,7 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
             <button className="primary-button submit-button" type="submit" disabled={loading || isFinished || digits.some((digit) => !digit)}>
               {loading ? <LoaderCircle className="spin" /> : <Send fill="currentColor" />}
               <span>回答する</span>
+              <span className="remaining-count">残り {remainingAnswers} 回</span>
             </button>
           </form>
           {error && <p className="error-message" role="alert">{error}</p>}

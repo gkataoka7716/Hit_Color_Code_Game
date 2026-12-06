@@ -64,6 +64,17 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 .brand svg { width: 39px; height: 39px; stroke-width: 2.5; }
 .remaining-count { font-size: 17px; font-weight: 800; white-space: nowrap; }
+.home-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-link:hover { text-decoration: underline; }
 
 .home-panel { position: relative; min-height: 700px; }
 .home-content {
@@ -200,6 +211,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   .brand { gap: 9px; font-size: 23px; }
   .brand svg { width: 32px; height: 32px; }
   .remaining-count { font-size: 14px; }
+  .home-link { gap: 4px; font-size: 12px; }
   .home-panel { min-height: min(720px, calc(100svh - 24px)); }
   .home-content { padding: 44px 20px 82px; }
   .palette-art { width: 178px; height: 168px; }
@@ -217,6 +229,8 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
   .hex-input { min-height: 63px; gap: 5px; padding: 7px 8px; }
   .hex-prefix { font-size: 27px; }
   .hex-digit { width: min(12vw, 45px); height: 43px; font-size: 18px; }
+  .submit-button { gap: 8px; font-size: 16px; }
+  .submit-button .remaining-count { font-size: 12px; }
   .history-section h2 { font-size: 17px; }
   .history-row { grid-template-columns: 24px minmax(72px, 1fr) 65px 52px; gap: 6px; padding: 6px 8px; }
   .history-code { font-size: 14px; }
