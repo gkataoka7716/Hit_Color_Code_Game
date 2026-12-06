@@ -30,8 +30,7 @@ class CreateAnswerRequest(BaseModel):
 
 
 class CreateAnswerResponse(BaseModel):
-    id: str
-    result: Literal["HIT", "BLOW", "MISS"]
+    result: Literal["CONTINUE", "CORRECT", "GAME_OVER"]
     color_code: str | None = None
     hit_count: int
     blow_count: int

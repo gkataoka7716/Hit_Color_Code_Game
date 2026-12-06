@@ -62,8 +62,7 @@ def test_create_answer_returns_counts_without_positions(
             color_code: str,
         ) -> AnswerSubmission:
             submission = AnswerSubmission(
-                game_id=game_id,
-                result="BLOW",
+                result="CONTINUE",
                 color_code=None,
                 hit_count=4,
                 blow_count=2,
@@ -83,8 +82,7 @@ def test_create_answer_returns_counts_without_positions(
     )
 
     assert response.model_dump(exclude_none=True) == {
-        "id": "game-id",
-        "result": "BLOW",
+        "result": "CONTINUE",
         "hit_count": 4,
         "blow_count": 2,
         "remaining_answers": 9,

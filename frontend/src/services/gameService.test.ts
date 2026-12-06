@@ -1,8 +1,7 @@
 import { createGame, submitGuess } from "./gameService";
 
 const HIT_RESPONSE = {
-  id: "game-123",
-  result: "HIT",
+  result: "CORRECT",
   color_code: "#A1B2C3",
   hit_count: 6,
   blow_count: 0,
@@ -10,11 +9,18 @@ const HIT_RESPONSE = {
 };
 
 const BLOW_RESPONSE = {
-  id: "game-123",
-  result: "BLOW",
+  result: "CONTINUE",
   hit_count: 4,
   blow_count: 2,
   remaining_answers: 9,
+};
+
+const GAME_OVER_RESPONSE = {
+  result: "GAME_OVER",
+  color_code: "#A1B2C3",
+  hit_count: 0,
+  blow_count: 0,
+  remaining_answers: 0,
 };
 
 describe("gameService", () => {
@@ -61,6 +67,25 @@ describe("gameService", () => {
     expect(submission.guess.blowCount).toBe(body.blow_count);
   });
 
+  it("ゲーム終了と不正解を画面用データに変換する", async () => {
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => GAME_OVER_RESPONSE,
+    } as Response);
+
+    const submission = await submitGuess("game-123", 10, "#FFFFFF");
+
+    expect(submission.isCorrect).toBe(false);
+    expect(submission.remainingAnswers).toBe(0);
+    expect(submission.answer).toBe("#A1B2C3");
+    expect(submission.guess).toEqual({
+      colorCode: "#FFFFFF",
+      hitCount: 0,
+      blowCount: 0,
+    });
+  });
+
   it("エラー詳細があればAPIエラーのメッセージにする", async () => {
     fetchMock.mockResolvedValue({
       ok: false,
@@ -68,20 +93,19 @@ describe("gameService", () => {
       json: async () => ({ detail: "回答回数が一致しません" }),
     } as Response);
 
-    await expect(submitGuess("game-123", 2, "#A1B2C3")).rejects.toThrow(
-      "回答回数が一致しません",
-    );
+    await expect(submitGuess("game-123", 2, "#A1B2C3")).rejects.toThrow("回答回数が一致しません");
   });
 
-  it.each([
-    [false, "ゲームを開始できませんでした。"],
-  ])("エラー詳細がない場合は共通メッセージを使う", async (hasDetail, message) => {
-    fetchMock.mockResolvedValue({
-      ok: false,
-      status: 500,
-      json: async () => (hasDetail ? { detail: "詳細" } : {}),
-    } as Response);
+  it.each([[false, "ゲームを開始できませんでした。"]])(
+    "エラー詳細がない場合は共通メッセージを使う",
+    async (hasDetail, message) => {
+      fetchMock.mockResolvedValue({
+        ok: false,
+        status: 500,
+        json: async () => (hasDetail ? { detail: "詳細" } : {}),
+      } as Response);
 
-    await expect(createGame()).rejects.toThrow(message);
-  });
+      await expect(createGame()).rejects.toThrow(message);
+    },
+  );
 });

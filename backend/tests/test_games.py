@@ -84,16 +84,16 @@ def test_judge_color(
 
 
 @pytest.mark.parametrize(
-    ("guess", "expected_result", "expected_hit_count", "expected_blow_count"),
+    ("guess", "expected_status", "expected_hit_count", "expected_blow_count"),
     [
-        ("#A3B2C1", "BLOW", 4, 2),
-        ("#A1B2C3", "HIT", 6, 0),
-        ("#FFFFFF", "MISS", 0, 0),
+        ("#A3B2C1", "CONTINUE", 4, 2),
+        ("#A1B2C3", "CORRECT", 6, 0),
+        ("#FFFFFF", "CONTINUE", 0, 0),
     ],
 )
 def test_submit_answer_returns_result(
     guess: str,
-    expected_result: str,
+    expected_status: str,
     expected_hit_count: int,
     expected_blow_count: int,
 ) -> None:
@@ -101,13 +101,12 @@ def test_submit_answer_returns_result(
 
     submission = GameService(repository).submit_answer("game-id", 1, guess)
 
-    assert submission.game_id == "game-id"
-    assert submission.result == expected_result
+    assert submission.result == expected_status
     assert submission.hit_count == expected_hit_count
     assert submission.blow_count == expected_blow_count
     assert submission.remaining_answers == 9
     assert submission.color_code == (
-        "#A1B2C3" if expected_result == "HIT" else None
+        "#A1B2C3" if expected_status == "CORRECT" else None
     )
 
 
@@ -121,7 +120,7 @@ def test_final_incorrect_answer_returns_solution() -> None:
     )
 
     assert submission.color_code == "#A1B2C3"
-    assert submission.result == "MISS"
+    assert submission.result == "GAME_OVER"
     assert submission.hit_count == 0
     assert submission.blow_count == 0
     assert submission.remaining_answers == 0

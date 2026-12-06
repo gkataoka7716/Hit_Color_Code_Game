@@ -1,8 +1,9 @@
 export type GuessResult = "HIT" | "BLOW" | "MISS";
+export type AnswerStatus = "CONTINUE" | "CORRECT" | "GAME_OVER";
 
 export type Guess = {
   colorCode: string;
-  result: GuessResult;
+  result?: GuessResult;
   hitCount: number;
   blowCount: number;
 };
@@ -24,8 +25,7 @@ export type CreateAnswerRequest = {
 };
 
 export type CreateAnswerResponse = {
-  id: string;
-  result: GuessResult;
+  result: AnswerStatus;
   color_code?: string;
   hit_count: number;
   blow_count: number;

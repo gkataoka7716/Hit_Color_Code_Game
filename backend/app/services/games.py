@@ -31,8 +31,7 @@ class AnswerCountMismatchError(Exception):
 
 @dataclass(frozen=True)
 class AnswerSubmission:
-    game_id: str
-    result: Literal["HIT", "BLOW", "MISS"]
+    result: Literal["CONTINUE", "CORRECT", "GAME_OVER"]
     color_code: str | None
     hit_count: int
     blow_count: int
@@ -87,16 +86,16 @@ class GameService:
                 color_code, game.answer.upper()
             )
             if len(hit_positions) == 6:
-                result: Literal["HIT", "BLOW", "MISS"] = "HIT"
+                guess_result: Literal["HIT", "BLOW", "MISS"] = "HIT"
             elif hit_positions or blow_positions:
-                result = "BLOW"
+                guess_result = "BLOW"
             else:
-                result = "MISS"
+                guess_result = "MISS"
             answer = self.repository.create_answer(
                 game_id=game_id,
                 index=answer_index,
                 color=color_code,
-                result=result,
+                result=guess_result,
             )
         except (
             GameNotFoundError,
@@ -109,11 +108,16 @@ class GameService:
             raise AnswerSubmissionError from None
 
         remaining_answers = max(10 - answer.index, 0)
+        if guess_result == "HIT":
+            result: Literal["CONTINUE", "CORRECT", "GAME_OVER"] = "CORRECT"
+        elif remaining_answers == 0:
+            result = "GAME_OVER"
+        else:
+            result = "CONTINUE"
         submission = AnswerSubmission(
-            game_id=game_id,
             result=result,
             color_code=game.answer.upper()
-            if result == "HIT" or answer.index >= 10
+            if result in ("CORRECT", "GAME_OVER")
             else None,
             hit_count=len(hit_positions),
             blow_count=len(blow_positions),

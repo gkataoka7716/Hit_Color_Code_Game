@@ -64,12 +64,11 @@ export async function submitGuess(
   return {
     guess: {
       colorCode,
-      result: data.result,
       hitCount: data.hit_count,
       blowCount: data.blow_count,
     },
     answer: data.color_code,
     remainingAnswers: data.remaining_answers,
-    isCorrect: data.result === "HIT",
+    isCorrect: data.result === "CORRECT",
   };
 }
