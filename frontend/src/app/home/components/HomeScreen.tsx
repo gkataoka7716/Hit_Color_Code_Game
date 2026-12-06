@@ -4,13 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, LoaderCircle, Palette, Play } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
-import { useGameActions } from "@/hooks/useGameActions";
+import { createGame } from "@/services/gameService";
 import { readSavedGame } from "@/services/gameStorage";
 import type { SavedGame } from "@/types/game";
 
 export default function HomeScreen() {
   const router = useRouter();
-  const { createGame } = useGameActions();
   const [savedGame, setSavedGame] = useState<SavedGame | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { LoaderCircle, Send, RotateCcw } from "lucide-react";
 import AppHeader from "@/components/AppHeader";
-import { useGameActions } from "@/hooks/useGameActions";
+import { submitGuess } from "@/services/gameService";
 import { readSavedGame, saveGame } from "@/services/gameStorage";
 import type { Guess, SavedGame } from "@/types/game";
 import GuessHistory from "./GuessHistory";
@@ -13,7 +13,6 @@ import GuessInput from "./GuessInput";
 
 export default function PlayScreen({ gameId }: { gameId: string }) {
   const router = useRouter();
-  const { submitGuess } = useGameActions();
   const [guesses, setGuesses] = useState<Guess[]>([]);
   const [digits, setDigits] = useState(Array<string>(6).fill(""));
   const [answer, setAnswer] = useState<string>();
