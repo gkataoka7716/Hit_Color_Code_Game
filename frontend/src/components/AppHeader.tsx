@@ -4,10 +4,10 @@ import Link from "next/link";
 export default function AppHeader({ showHomeLink = false }: { showHomeLink?: boolean }) {
   return (
     <header className="app-header">
-      <Link className="brand" href="/home" aria-label="Color Guess ホーム">
+      <div className="brand" aria-label="Color Guess">
         <Palette aria-hidden="true" />
         <span>Color Guess</span>
-      </Link>
+      </div>
       {showHomeLink && (
         <Link className="home-link" href="/home">
           <Home aria-hidden="true" size={17} />
