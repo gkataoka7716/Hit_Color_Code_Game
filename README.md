@@ -34,6 +34,19 @@ docker compose -f dockerfile-compose.yaml up -d
 
 バックエンドの起動確認は `http://localhost:8000/` で行えます。
 
+Pythonでバックエンドを直接起動する場合は、まずプロジェクトのルートでPostgreSQLを起動します。
+
+```powershell
+docker compose -f dockerfile-compose.yaml up -d db
+```
+
+次に別のターミナルで `backend` ディレクトリへ移動して実行します。プロジェクトのルートではなく、`app` ディレクトリがある場所から起動してください。
+
+```powershell
+cd backend
+uvicorn app.main:app --reload --port 8000
+```
+
 ### 2. フロントエンドの起動
 
 別のターミナルでフロントエンドの依存パッケージをインストールし、開発サーバーを起動します。
