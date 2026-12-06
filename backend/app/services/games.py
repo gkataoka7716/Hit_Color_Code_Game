@@ -34,8 +34,8 @@ class AnswerSubmission:
     game_id: str
     result: Literal["HIT", "BLOW", "MISS"]
     color_code: str | None
-    hit_positions: list[int] | None
-    blow_positions: list[int] | None
+    hit_count: int
+    blow_count: int
     remaining_answers: int
 
 
@@ -115,12 +115,8 @@ class GameService:
             color_code=game.answer.upper()
             if result == "HIT" or answer.index >= 10
             else None,
-            hit_positions=hit_positions
-            if result != "HIT" and answer.index < 10
-            else None,
-            blow_positions=blow_positions
-            if result != "HIT" and answer.index < 10
-            else None,
+            hit_count=len(hit_positions),
+            blow_count=len(blow_positions),
             remaining_answers=remaining_answers,
         )
         return submission

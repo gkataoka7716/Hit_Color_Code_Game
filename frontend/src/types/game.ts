@@ -3,8 +3,8 @@ export type GuessResult = "HIT" | "BLOW" | "MISS";
 export type Guess = {
   colorCode: string;
   result: GuessResult;
-  hitPositions: number[];
-  blowPositions: number[];
+  hitCount: number;
+  blowCount: number;
 };
 
 export type SavedGame = {
@@ -27,7 +27,7 @@ export type CreateAnswerResponse = {
   id: string;
   result: GuessResult;
   color_code?: string;
-  hit_positions?: number[];
-  blow_positions?: number[];
+  hit_count: number;
+  blow_count: number;
   remaining_answers: number;
 };

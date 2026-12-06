@@ -17,14 +17,14 @@ describe("GuessHistory", () => {
           {
             colorCode: "#A1B2C3",
             result: "MISS",
-            hitPositions: [],
-            blowPositions: [],
+            hitCount: 0,
+            blowCount: 0,
           },
           {
             colorCode: "#FFFFFF",
             result: "BLOW",
-            hitPositions: [0],
-            blowPositions: [1],
+            hitCount: 1,
+            blowCount: 1,
           },
         ]}
       />,

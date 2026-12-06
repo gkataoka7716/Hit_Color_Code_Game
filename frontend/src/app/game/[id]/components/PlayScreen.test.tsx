@@ -40,8 +40,8 @@ describe("PlayScreen", () => {
       guess: {
         colorCode: "#A1B2C3",
         result: "BLOW",
-        hitPositions: [0, 2, 3, 4],
-        blowPositions: [1, 5],
+        hitCount: 4,
+        blowCount: 2,
       },
       remainingAnswers: 9,
       isCorrect: false,
@@ -74,8 +74,8 @@ describe("PlayScreen", () => {
         {
           colorCode: "#FFFFFF",
           result: "MISS",
-          hitPositions: [],
-          blowPositions: [],
+          hitCount: 0,
+          blowCount: 0,
         },
       ],
       remainingAnswers: 9,

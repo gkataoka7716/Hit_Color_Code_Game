@@ -85,8 +85,8 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
       setGuesses(nextGuesses);
       setResultNotice({
         colorCode: submission.guess.colorCode,
-        hitCount: submission.guess.hitPositions.length,
-        blowCount: submission.guess.blowPositions.length,
+        hitCount: submission.guess.hitCount,
+        blowCount: submission.guess.blowCount,
       });
       setDigits(Array<string>(6).fill(""));
       setRemainingAnswers(submission.remainingAnswers);

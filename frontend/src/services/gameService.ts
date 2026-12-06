@@ -65,8 +65,8 @@ export async function submitGuess(
     guess: {
       colorCode,
       result: data.result,
-      hitPositions: data.hit_positions ?? [],
-      blowPositions: data.blow_positions ?? [],
+      hitCount: data.hit_count,
+      blowCount: data.blow_count,
     },
     answer: data.color_code,
     remainingAnswers: data.remaining_answers,

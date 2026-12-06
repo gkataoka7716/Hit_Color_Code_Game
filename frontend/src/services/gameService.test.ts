@@ -4,14 +4,16 @@ const HIT_RESPONSE = {
   id: "game-123",
   result: "HIT",
   color_code: "#A1B2C3",
+  hit_count: 6,
+  blow_count: 0,
   remaining_answers: 9,
 };
 
 const BLOW_RESPONSE = {
   id: "game-123",
   result: "BLOW",
-  hit_positions: [0, 2, 3, 4],
-  blow_positions: [1, 5],
+  hit_count: 4,
+  blow_count: 2,
   remaining_answers: 9,
 };
 
@@ -55,6 +57,8 @@ describe("gameService", () => {
 
     expect(submission.remainingAnswers).toBe(remaining);
     expect(submission.isCorrect).toBe(isCorrect);
+    expect(submission.guess.hitCount).toBe(body.hit_count);
+    expect(submission.guess.blowCount).toBe(body.blow_count);
   });
 
   it("エラー詳細があればAPIエラーのメッセージにする", async () => {
