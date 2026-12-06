@@ -14,7 +14,10 @@ export default function GuessInput({
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
   function updateDigit(index: number, value: string) {
-    const character = value.replace(/[^\da-f]/gi, "").slice(-1).toUpperCase();
+    const character = value
+      .replace(/[^\da-f]/gi, "")
+      .slice(-1)
+      .toUpperCase();
     const next = [...digits];
     next[index] = character;
     onChange(next);
@@ -32,7 +35,12 @@ export default function GuessInput({
   }
 
   function handlePaste(event: ClipboardEvent<HTMLDivElement>) {
-    const pasted = event.clipboardData.getData("text").replace(/^#/, "").replace(/[^\da-f]/gi, "").slice(0, 6).toUpperCase();
+    const pasted = event.clipboardData
+      .getData("text")
+      .replace(/^#/, "")
+      .replace(/[^\da-f]/gi, "")
+      .slice(0, 6)
+      .toUpperCase();
     if (!pasted) return;
     event.preventDefault();
     onChange(Array.from({ length: 6 }, (_, index) => pasted[index] ?? ""));
@@ -45,7 +53,9 @@ export default function GuessInput({
       {digits.map((digit, index) => (
         <input
           key={index}
-          ref={(element) => { refs.current[index] = element; }}
+          ref={(element) => {
+            refs.current[index] = element;
+          }}
           aria-label={`${index + 1}桁目`}
           autoComplete="off"
           className="hex-digit"

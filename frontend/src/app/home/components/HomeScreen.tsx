@@ -28,9 +28,10 @@ export default function HomeScreen() {
     }
   }
 
-  const canResume = savedGame
-    && (savedGame.remainingAnswers ?? 10 - savedGame.guesses.length) > 0
-    && !(savedGame.isCorrect ?? false);
+  const canResume =
+    savedGame &&
+    (savedGame.remainingAnswers ?? 10 - savedGame.guesses.length) > 0 &&
+    !(savedGame.isCorrect ?? false);
 
   return (
     <main className="page-shell home-shell">
@@ -45,7 +46,11 @@ export default function HomeScreen() {
             <Palette className="palette-icon" strokeWidth={1.7} />
           </div>
           <h1>Color Guess</h1>
-          <p className="home-description">表示された色のカラーコードを<br />当ててみよう！</p>
+          <p className="home-description">
+            表示された色のカラーコードを
+            <br />
+            当ててみよう！
+          </p>
           <button className="primary-button start-button" onClick={startGame} disabled={loading}>
             {loading ? <LoaderCircle className="spin" /> : <Play fill="currentColor" />}
             <span>{loading ? "準備中..." : "ゲームスタート"}</span>
@@ -58,7 +63,11 @@ export default function HomeScreen() {
               続きから遊ぶ <ArrowRight size={17} />
             </button>
           )}
-          {error && <p className="error-message" role="alert">{error}</p>}
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
         </div>
         <div className="corner-shape corner-blue" />
         <div className="corner-shape corner-yellow" />

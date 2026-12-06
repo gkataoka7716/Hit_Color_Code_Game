@@ -16,10 +16,10 @@ async function readErrorDetail(response: Response, fallbackMessage: string): Pro
   try {
     const body: unknown = await response.json();
     if (
-      typeof body === "object"
-      && body !== null
-      && "detail" in body
-      && typeof body.detail === "string"
+      typeof body === "object" &&
+      body !== null &&
+      "detail" in body &&
+      typeof body.detail === "string"
     ) {
       return body.detail;
     }
@@ -55,10 +55,9 @@ export async function submitGuess(
     body: JSON.stringify(request),
   });
   if (!response.ok) {
-    throw new Error(await readErrorDetail(
-      response,
-      "回答を送信できませんでした。もう一度お試しください。",
-    ));
+    throw new Error(
+      await readErrorDetail(response, "回答を送信できませんでした。もう一度お試しください。"),
+    );
   }
 
   const data: CreateAnswerResponse = await response.json();

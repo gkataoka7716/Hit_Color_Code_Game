@@ -106,7 +106,14 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
     }
   }
 
-  if (!ready) return <main className="page-shell"><div className="loading-screen"><LoaderCircle className="spin" /></div></main>;
+  if (!ready)
+    return (
+      <main className="page-shell">
+        <div className="loading-screen">
+          <LoaderCircle className="spin" />
+        </div>
+      </main>
+    );
 
   return (
     <main className="page-shell play-shell">
@@ -136,9 +143,15 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
                   <span className="game-answer-code">{answer}</span>
                 </div>
               ) : (
-                <p className="error-message" role="alert">正解のカラーコードを取得できませんでした。</p>
+                <p className="error-message" role="alert">
+                  正解のカラーコードを取得できませんでした。
+                </p>
               )}
-              {newGameError && <p className="error-message" role="alert">{newGameError}</p>}
+              {newGameError && (
+                <p className="error-message" role="alert">
+                  {newGameError}
+                </p>
+              )}
               <div className="game-over-actions">
                 <button
                   className="result-modal-continue"
@@ -162,53 +175,55 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
               </div>
             </section>
           </div>
-        ) : resultNotice && (
-          <div className="result-modal-backdrop">
-            <section
-              className="result-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="result-modal-title"
-            >
-              <button
-                className="result-modal-close"
-                type="button"
-                onClick={() => setResultNotice(undefined)}
-                aria-label="結果を閉じる"
-                autoFocus
+        ) : (
+          resultNotice && (
+            <div className="result-modal-backdrop">
+              <section
+                className="result-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="result-modal-title"
               >
-                <X size={22} />
-              </button>
-              <p className="result-modal-eyebrow">回答結果</p>
-              <h2 id="result-modal-title">あなたが送った回答</h2>
-              <p className="result-modal-answer">
-                <span
-                  className="result-modal-swatch"
-                  style={{ backgroundColor: resultNotice.colorCode }}
-                  aria-hidden="true"
-                />
-                <span>{resultNotice.colorCode}</span>
-                <span>の結果は...</span>
-              </p>
-              <div className="result-modal-counts">
-                <div className="result-count result-count-hit">
-                  <span>HIT</span>
-                  <strong>{resultNotice.hitCount}</strong>
+                <button
+                  className="result-modal-close"
+                  type="button"
+                  onClick={() => setResultNotice(undefined)}
+                  aria-label="結果を閉じる"
+                  autoFocus
+                >
+                  <X size={22} />
+                </button>
+                <p className="result-modal-eyebrow">回答結果</p>
+                <h2 id="result-modal-title">あなたが送った回答</h2>
+                <p className="result-modal-answer">
+                  <span
+                    className="result-modal-swatch"
+                    style={{ backgroundColor: resultNotice.colorCode }}
+                    aria-hidden="true"
+                  />
+                  <span>{resultNotice.colorCode}</span>
+                  <span>の結果は...</span>
+                </p>
+                <div className="result-modal-counts">
+                  <div className="result-count result-count-hit">
+                    <span>HIT</span>
+                    <strong>{resultNotice.hitCount}</strong>
+                  </div>
+                  <div className="result-count result-count-blow">
+                    <span>BLOW</span>
+                    <strong>{resultNotice.blowCount}</strong>
+                  </div>
                 </div>
-                <div className="result-count result-count-blow">
-                  <span>BLOW</span>
-                  <strong>{resultNotice.blowCount}</strong>
-                </div>
-              </div>
-              <button
-                className="result-modal-continue"
-                type="button"
-                onClick={() => setResultNotice(undefined)}
-              >
-                続ける
-              </button>
-            </section>
-          </div>
+                <button
+                  className="result-modal-continue"
+                  type="button"
+                  onClick={() => setResultNotice(undefined)}
+                >
+                  続ける
+                </button>
+              </section>
+            </div>
+          )
         )}
         <div className="play-content">
           <div className="target-color" role="img" aria-label="当てる色">
@@ -223,13 +238,21 @@ export default function PlayScreen({ gameId }: { gameId: string }) {
           </div>
           <form className="answer-form" onSubmit={handleSubmit}>
             <GuessInput digits={digits} onChange={setDigits} disabled={loading || isFinished} />
-            <button className="primary-button submit-button" type="submit" disabled={loading || isFinished || digits.some((digit) => !digit)}>
+            <button
+              className="primary-button submit-button"
+              type="submit"
+              disabled={loading || isFinished || digits.some((digit) => !digit)}
+            >
               {loading ? <LoaderCircle className="spin" /> : <Send fill="currentColor" />}
               <span>回答する</span>
               <span className="remaining-count">【残り {remainingAnswers} 回】</span>
             </button>
           </form>
-          {error && <p className="error-message" role="alert">{error}</p>}
+          {error && (
+            <p className="error-message" role="alert">
+              {error}
+            </p>
+          )}
           <GuessHistory guesses={guesses} />
         </div>
       </section>
